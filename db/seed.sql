@@ -1,4 +1,4 @@
-truncate appointments, clients, time_blocks, preparers, sites restart identity cascade;
+truncate waitlist_entries, appointments, clients, time_blocks, preparers, sites restart identity cascade;
   
 insert into sites (name, borough) values
     ('Bushwick', 'Brooklyn'),
@@ -50,7 +50,11 @@ insert into clients (full_name, phone, language, is_returning) values
     ('Elena Petrova',        '718-555-0113', 'Russian',        true),   -- 13
     ('Marc Toussaint',       '718-555-0114', 'Haitian Creole', true),   -- 14
     ('Sofia Ramírez',        '718-555-0115', 'Spanish',        false),  -- 15
-    ('David Kim',            '718-555-0116', 'Korean',         false);  -- 16
+    ('David Kim',            '718-555-0116', 'Korean',         false),  -- 16
+    ('Ana Ruiz',             '718-555-0117', 'Spanish',        false),  -- 17 (waitlist)
+    ('Kofi Boateng',         '718-555-0118', 'English',        true),   -- 18 (waitlist)
+    ('Nadia Haddad',         '718-555-0119', 'Arabic',         false),  -- 19 (waitlist)
+    ('Miguel Santos',        '718-555-0120', 'Spanish',        false);  -- 20
 
 -- Bushwick Saturday run of day (blocks 1-12 = Feb 7 Bushwick).
 -- Mirrors the mock's visible rows, then continues the day.
@@ -59,6 +63,7 @@ insert into appointments (time_block_id, client_id, type, status, doc_status, pr
     (1,  2,  'itin_w7',       'in_prep',    'all_docs',      2,    '2026-02-07 08:58-05'),  -- Ahmed · CAA · In prep
     (2,  3,  'simple_return', 'in_prep',    'missing',       3,    '2026-02-07 09:25-05'),  -- Wei · docs missing
     (2,  4,  'simple_return', 'checked_in', 'all_docs',      null, '2026-02-07 09:28-05'),  -- Jean-Baptiste · waiting for desk
+    (2,  20, 'simple_return', 'booked',     'not_confirmed', 1,    null),                   -- Miguel · slot ended → No-show button live
     (3,  5,  'schedule_c',    'booked',     'not_confirmed', 4,    null),                   -- María · will show Late
     (3,  6,  'simple_return', 'booked',     'all_docs',      3,    null),                   -- Dmitri · Not arrived
     (4,  7,  'itin_w7',       'checked_in', 'all_docs',      2,    '2026-02-07 10:20-05'),
@@ -79,3 +84,11 @@ insert into appointments (time_block_id, client_id, type, status, doc_status, pr
     (14, 9,  'itin_w7',       'booked', 'not_confirmed', 2),  -- ITIN on Bushwick Sunday: Thasmia (CAA), matching the CAA-lane rule
     (21, 10, 'simple_return', 'booked', 'all_docs',      5),
     (22, 15, 'schedule_c',    'booked', 'missing',       6);
+-- Seats that opened up: the waitlist for Bushwick Saturday.
+-- Mirrors the mock: one live offer with a countdown, one accepted, one waiting
+-- (Nadia needs a CAA — her claim can only convert to a block with a CAA-lane seat).
+insert into waitlist_entries
+  (site_id, date, client_id, preference, needs_caa, position, status, offered_slot, offer_expires_at) values
+  (1, '2026-02-07', 17, 'Spanish · any Saturday · flexible on site', false, 1, 'offered',   '11:30', '10:20'),
+  (1, '2026-02-07', 18, 'English · Bushwick only · mornings',        false, 2, 'converted', '10:30', null),
+  (1, '2026-02-07', 19, 'Arabic · any site · needs a CAA',           true,  3, 'waiting',   null,    null);

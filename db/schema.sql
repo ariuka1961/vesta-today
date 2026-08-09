@@ -1,4 +1,4 @@
-drop table if exists appointments, clients, time_blocks, preparers, sites cascade;
+drop table if exists waitlist_entries, appointments, clients, time_blocks, preparers, sites cascade;
 
   create table sites (
     id          serial primary key,
@@ -59,3 +59,17 @@ drop table if exists appointments, clients, time_blocks, preparers, sites cascad
   create unique index one_active_per_client_per_block
     on appointments (client_id, time_block_id)
     where status not in ('cancelled', 'no_show');
+
+  create table waitlist_entries (
+    id                serial primary key,
+    site_id           int not null references sites(id),
+    date              date not null,
+    client_id         int not null references clients(id),
+    preference        text,             -- coordinator note: "Spanish · any Saturday · flexible on site"
+    needs_caa         boolean not null default false,
+    position          int not null,
+    status            text not null default 'waiting'
+                      check (status in ('waiting', 'offered', 'converted', 'expired')),
+    offered_slot      time,             -- which reopened slot was offered
+    offer_expires_at  time              -- countdown is derived from this vs the clock
+  );

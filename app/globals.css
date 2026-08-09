@@ -10,16 +10,42 @@ body {
   color: #141413;
 }
 
-/* candy-stripe card tops, colors from the Vesta artifact's compiled CSS */
+/* Run-of-day grid. Mobile matches the mock's 58px 1.4fr 0.9fr (Time · Client ·
+   Status); at md the full six columns appear. minmax(0, …) keeps a wide cell
+   from pushing the other tracks out of alignment. */
+.rod-grid {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1.4fr) minmax(0, 0.9fr);
+  gap: 12px;
+  align-items: center;
+}
+.rod-md-only {
+  display: none;
+}
+@media (min-width: 768px) {
+  .rod-grid {
+    grid-template-columns:
+      58px minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr)
+      minmax(0, 0.9fr) 220px;
+  }
+  .rod-md-only {
+    display: block;
+  }
+  .rod-sm-only {
+    display: none;
+  }
+}
+
+/* candy-stripe card tops — exact gradients from the master doc's styles */
 .stripe-red {
-  background: repeating-linear-gradient(45deg, #ff543f 0 5px, #fff 5px 10px);
+  background: repeating-linear-gradient(135deg, #ff543f 0 5px, #ffa898 5px 10px);
 }
 .stripe-green {
-  background: repeating-linear-gradient(45deg, #0d3e1b 0 5px, #fff 5px 10px);
+  background: repeating-linear-gradient(135deg, #0d3e1b 0 5px, #3f6b4c 5px 10px);
 }
 .stripe-amber {
-  background: repeating-linear-gradient(45deg, #c79b1f 0 5px, #fff 5px 10px);
+  background: repeating-linear-gradient(135deg, #c79b1f 0 5px, #e6cd7d 5px 10px);
 }
 .stripe-dark {
-  background: repeating-linear-gradient(45deg, #3d3d3c 0 5px, #fff 5px 10px);
+  background: repeating-linear-gradient(135deg, #2b2a28 0 5px, #8a8987 5px 10px);
 }
